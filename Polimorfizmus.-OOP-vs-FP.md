@@ -1,5 +1,3 @@
-# Polimorfizmus. OOP vs FP
-
 A polimorfizmus az OOP egyik legjobb funkciója. Megnézünk rá egy kis példát, majd megvizsgáljuk, hogy ugyanezen funkcióra az FP milyen megoldást kínál és az hogyan viszonyul az OOP-s megoldáshoz. Mindezt természetesen Scala nyelven. ;)
 
 Nézzük a példát:
