@@ -1,0 +1,1 @@
+Polimorfizmus. OO vs FP
