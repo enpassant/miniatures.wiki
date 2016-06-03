@@ -163,33 +163,33 @@ Hasonló jellegű problémánál órákat töprenghetünk illetve vitatkozhatunk
 
   sealed trait Shape {
     def point: Point
-    def draw(device: Device): String
+    def draw(device: Device): String = this.draw(device)
+    def draw(display: Display): String
+    def draw(printer: Printer): String
   }
 
   case class Circle(point: Point, radius: Int) extends Shape {
-    def draw(device: Device): String = device match {
-      case Display() =>
-        s"Drawing circle at (${point.x}, ${point.y}) Radius: $radius"
-      case Printer(_) =>
-        s"Printing circle at (${point.x}, ${point.y}) Radius: $radius"
-    }
+    def draw(display: Display): String =
+      s"Drawing circle at (${point.x}, ${point.y}) Radius: $radius"
+
+    def draw(printer: Printer): String =
+      s"Printing circle at (${point.x}, ${point.y}) Radius: $radius"
   }
 
   case class Rectangle(point: Point, width: Int, height: Int, smoothing: Int = 0) extends Shape {
-    def draw(device: Device): String = device match {
-      case display: Display =>
-        smoothing match {
-          case 0 => drawRectangle(display)
-          case 100 => Ellipse(point, width, height).draw(device)
-          case _ => drawRoundedRectangle(display)
-        }
-      case printer: Printer =>
-        smoothing match {
-          case 0 => printRectangle(printer)
-          case 100 => Ellipse(point, width, height).draw(device)
-          case _ => printRoundedRectangle(printer)
-        }
-    }
+    def draw(display: Display): String =
+      smoothing match {
+        case 0 => drawRectangle(display)
+        case 100 => Ellipse(point, width, height).draw(display)
+        case _ => drawRoundedRectangle(display)
+      }
+
+    def draw(printer: Printer): String =
+      smoothing match {
+        case 0 => printRectangle(printer)
+        case 100 => Ellipse(point, width, height).draw(printer)
+        case _ => printRoundedRectangle(printer)
+      }
 
     private def drawRectangle(display: Display): String =
       s"Drawing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
@@ -207,12 +207,11 @@ Hasonló jellegű problémánál órákat töprenghetünk illetve vitatkozhatunk
   }
 
   case class Ellipse(point: Point, width: Int, height: Int) extends Shape {
-    def draw(device: Device): String = device match {
-      case Display() =>
-        s"Drawing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
-      case Printer(_) =>
-        s"Printing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
-    }
+    def draw(display: Display): String =
+      s"Drawing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
+
+    def draw(printer: Printer): String =
+      s"Printing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
   }
 ```
-Ha megnézzük, akkor látjuk, hogy mindenhová bejött az elágazás, aminek elkerülésére lett volna jó a polimorfizmus, ráadásul a Rectangle osztályban még a duplikálást sem tudjuk elkerülni (a smoothing-os elágazás annyiszor, ahány device-unk van).
+Ha megnézzük, akkor látjuk, hogy a Rectangle osztályban a duplikálást nem tudjuk elkerülni (a smoothing-os elágazás annyiszor, ahány device-unk van). A Shape ősosztályban az összes lehetőséget fel kell sorolnunk, jelen esetben az összes device-t.
