@@ -84,3 +84,22 @@ Nézzük meg, hogy PartialFunction használata esetén hogyan módosul a fenti k
 Egy nagyon kicsit terjedelmesebb lett a kód, de ugyanolyan szépen különválnak az egyes funkciók, mint OOP esetén.
 
 Tegyük fel, hogy bővíteni szeretnénk a téglalap osztályunkon, szeretnénk lekerekített téglalapokat is megjeleníteni. Vegyünk fel a Rectangle osztályhoz egy smoothing nevű member adatot, ahol 0-100-ig terjedő egész szám mutatja, hogy mennyire kell kerekíteni a sarkokat, 0 esetén egyáltalán nem kell, 100 esetén pedig olyannyira kerekítjük, hogy egy ellipszist kapunk.
+
+OOP esetén máris problémába ütközünk, hogyan lenne a legjobb megvalósítani? Ha a Rectangle osztályhoz felvesszük az új member adatot, akkor a draw funkcióban (és más hasonló későbbi funkcióban, ahol eltér a sima Rectangle működése a lekerekítettől) hasonlóan sérül az SRP, vagy több függvényben kell ezt a funkciót megvalósítani. Ha az ellipszis rajzolást nem szeretnénk duplikálni, akkor viszont szorosan kötődni fog az Ellipse osztályhoz, illetve nekünk kell létrehozni egy példányát is, amelyek egyike sem nagyon szerencsés.
+Lássuk ezt a megoldást:
+```scala
+  case class Rectangle(point: Point, width: Int, height: Int, smoothing: Int) extends Shape {
+    def draw: String = smoothing match {
+      case 0 => drawRectangle
+      case 100 => Ellipse(point, width, height).draw
+      case _ => drawRoundedRectangle
+    }
+
+    private def drawRectangle: String =
+      s"Drawing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
+
+    private def drawRoundedRectangle: String =
+      s"Drawing rounded rectangle at (${point.x}, ${point.y}) " +
+        s"Width $width, Height $height, Smoothing $smoothing"
+  }
+```
