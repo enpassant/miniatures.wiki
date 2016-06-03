@@ -144,3 +144,75 @@ Itt nincs más teendőnk, mint felvenni egy új függvényt, ami a kerekített t
 ```
 
 Láthatjuk, hogy OOP esetén több rossz megoldásunk is van, azt kell eldöntenünk, hogy melyik ujjunkat harapjuk meg. FP esetén nem kerültünk különösebb dilemmába, adta magát a megoldás.
+
+Kimeneti eszköz
+===============
+
+Tegyük fel, hogy az igények változása miatt nem csak a képernyőn kell megjeleníteni az alakzatokat, hanem egyéb más kimeneti eszközön is (nyomtató, pdf, odt, docx, ...). Ehhez a draw függvényünknek ismernie kell a kimeneti eszközt is, tehát nem csak az alakzattól függ, hanem a kimeneti eszköztől is. Ezt hívják multi polimorfizmusnak vagy multi dispatchnek.
+
+OOP
+---
+
+Hozzunk létre egy ős osztályt a kimeneti eszköznek, legyen a neve Device.
+Hasonló jellegű problémánál órákat töprenghetünk illetve vitatkozhatunk, hogy melyik osztályba tegyük a draw függvényünket, jelen esetben a Device-ba vagy a Shape-be. A problémának van egy filozófiai jellege, a kimeneti eszköznek a feladata kirajzolnia az alakzatokat vagy az alakzatoknak a feladata, hogy meg tudják jeleníteni magukat a kimeneti eszközökön. A problémának van praktikus aspektusa, amelyikből gyakrabban várható új altípus, vagy jóval több altípus lesz, mint a másikban, abba célszerű inkább tenni.
+
+```scala
+  sealed trait Device
+  case class Display() extends Device
+  case class Printer(brand: String = "GENERAL") extends Device
+
+  sealed trait Shape {
+    def point: Point
+    def draw(device: Device): String
+  }
+
+  case class Circle(point: Point, radius: Int) extends Shape {
+    def draw(device: Device): String = device match {
+      case Display() =>
+        s"Drawing circle at (${point.x}, ${point.y}) Radius: $radius"
+      case Printer(_) =>
+        s"Printing circle at (${point.x}, ${point.y}) Radius: $radius"
+    }
+  }
+
+  case class Rectangle(point: Point, width: Int, height: Int, smoothing: Int = 0) extends Shape {
+    def draw(device: Device): String = device match {
+      case display: Display =>
+        smoothing match {
+          case 0 => drawRectangle(display)
+          case 100 => Ellipse(point, width, height).draw(device)
+          case _ => drawRoundedRectangle(display)
+        }
+      case printer: Printer =>
+        smoothing match {
+          case 0 => printRectangle(printer)
+          case 100 => Ellipse(point, width, height).draw(device)
+          case _ => printRoundedRectangle(printer)
+        }
+    }
+
+    private def drawRectangle(display: Display): String =
+      s"Drawing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
+
+    private def drawRoundedRectangle(display: Display): String =
+      s"Drawing rounded rectangle at (${point.x}, ${point.y}) " +
+        s"Width $width, Height $height, Smoothing $smoothing"
+
+    private def printRectangle(printer: Printer): String =
+      s"Printing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
+
+    private def printRoundedRectangle(printer: Printer): String =
+      s"Printing rounded rectangle at (${point.x}, ${point.y}) " +
+        s"Width $width, Height $height, Smoothing $smoothing"
+  }
+
+  case class Ellipse(point: Point, width: Int, height: Int) extends Shape {
+    def draw(device: Device): String = device match {
+      case Display() =>
+        s"Drawing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
+      case Printer(_) =>
+        s"Printing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
+    }
+  }
+```
+Ha megnézzük, akkor látjuk, hogy mindenhová bejött az elágazás, aminek elkerülésére lett volna jó a polimorfizmus, ráadásul a Rectangle osztályban még a duplikálást sem tudjuk elkerülni (a smoothing-os elágazás annyiszor, ahány device-unk van).
