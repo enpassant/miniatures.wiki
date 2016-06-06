@@ -229,6 +229,10 @@ FP
 --
 
 ```scala
+  sealed trait Device
+  case class Display() extends Device
+  case class Printer(brand: String = "GENERAL") extends Device
+
   sealed trait Shape { def point: Point }
   case class Circle(point: Point, radius: Int) extends Shape
   case class Rectangle(point: Point, width: Int, height: Int) extends Shape
