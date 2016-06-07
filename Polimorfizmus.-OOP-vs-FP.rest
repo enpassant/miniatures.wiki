@@ -8,6 +8,8 @@ OOP
 
 Nézzük a példát:
 ```scala
+  case class Point(x: Int, y: Int)
+
   sealed trait Shape {
     def point: Point
     def draw: String
@@ -38,6 +40,8 @@ FP alap megoldás
 
 Nézzük meg, hogy FP esetén hogyan tudjuk a fenti működést elérni:
 ```scala
+  case class Point(x: Int, y: Int)
+
   sealed trait Shape { def point: Point }
   case class Circle(point: Point, radius: Int) extends Shape
   case class Rectangle(point: Point, width: Int, height: Int) extends Shape
@@ -66,6 +70,8 @@ Van egy másik megoldás is, a PartialFunction siet a segítségünkre! A Partia
 
 Nézzük meg, hogy PartialFunction használata esetén hogyan módosul a fenti kód:
 ```scala
+  case class Point(x: Int, y: Int)
+
   sealed trait Shape { def point: Point }
   case class Circle(point: Point, radius: Int) extends Shape
   case class Rectangle(point: Point, width: Int, height: Int) extends Shape
@@ -398,7 +404,6 @@ FP
 
 ```scala
   type ExportShape = PartialFunction[(Device, Shape, Int), String]
-  type ReformShape = PartialFunction[Shape, Shape]
 
   val drawCircle: ExportShape = {
     case (Display(), Circle(point, radius), _) =>
@@ -490,3 +495,5 @@ Itt láthatjuk, hogy semmi gondot nem okoz az új dekorált kör rajzoló funkci
 - export: Rajzol bármilyen kimeneti eszközre, ha az amount legalább 10.
 - exportAmount: Képernyőre rajzol, ha az amount legalább 100, Epson nyomtatóra, ha legalább 50, és sima nyomtatóra, ha legalább 75.
 - exportHighAmount: Képernyőre rajzol, ha az amount legalább 1000, Epson nyomtatóra, ha legalább 500, és sima nyomtatóra, ha legalább 750.
+
+A ShapeFP.scala forrás kódnál további plusz funkciók is megtalálhatók.
