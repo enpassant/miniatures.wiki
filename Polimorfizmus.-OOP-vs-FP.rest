@@ -299,3 +299,194 @@ FP
     draw(device, shape)
 ```
 Ahogy látjuk, itt nem kell duplikálnunk semmit, nem kell mindenféle problémán törnünk a fejünket, ráadásul a függvények egyszerű kombinálhatósága végett sokkal nagyobb funkcionalitást kapunk és egyszerűbb az új funkciók bevezetése vagy a meglévők módosítása.
+
+Mennyiségi paraméter
+====================
+
+Tegyük fel, hogy a kirajzolásokhoz szükségünk van egy új mennyiségi paraméterre, amely mutathatja, hogy mennyi pénze van a funkció futtatójának vagy mennyi a tapasztalati pontja egy játékban vagy milyen gyors a videó kártyája. A lényeg az, hogy ez nem köthető egy adott típushoz, ez egy mennyiséget jelöl (pl. egész szám). Ezt a paramétert pl. arra használhatjuk, hogy egy adott kimeneti eszközre egy-egy alakzatnál, ha egy adott értéknél nagyobb ez az érték, akkor egy sokkal jobban kidekorált alakzatot rajzolunk ki. Használhatjuk arra is, ha ez az adott érték nem ér el egy mennyiséget, akkor egy adott kimeneti eszközre egyáltalán nem rajzolunk.
+
+OOP
+---
+
+Itt bajban vagyunk, mert nem egy adott típus különböző leszármazottairól van szó (diszkrét értékek), hanem egy mennyiségi értékről, emiatt nem alkalmazhatjuk az OOP féle polimorfizmust erre. Minden egyes draw függvényünkbe, amelyet érint egy funkció bele kell rakni annyi példányban, amennyit érint. Az egyes kirajzolóknál mindenképp elágazásokat kell kialakítanunk, ahol a hagyományos kirajzolás, illetve a kidekorált mennyiségtől függő kirajzolás is szerepel. Nem tudjuk az új funkciókat szépen elkülöníteni új funkciókba, ahogy eddig tettük. Nézzük a megvalósítást:
+```scala
+  sealed trait Shape {
+    def point: Point
+    def draw(device: Device, amount: Int): String = this.draw(device, amount)
+    def draw(display: Display, amount: Int): String
+    def draw(printer: Printer, amount: Int): String
+  }
+
+  case class Circle(point: Point, radius: Int) extends Shape {
+    def draw(display: Display, amount: Int): String = {
+      if (amount < 100) {
+        s"Minimum amount is 100, you have only $amount"
+      } else if (amount >= 500) {
+        s"Drawing expensive circle at (${point.x}, ${point.y}) Radius: $radius"
+      } else {
+        s"Drawing circle at (${point.x}, ${point.y}) Radius: $radius"
+      }
+    }
+
+    def draw(printer: Printer, amount: Int): String = {
+      if (amount < 75) {
+        s"Minimum amount is 75, you have only $amount"
+      } else {
+        s"Printing circle at (${point.x}, ${point.y}) Radius: $radius"
+      }
+    }
+  }
+
+  case class Rectangle(point: Point, width: Int, height: Int, smoothing: Int = 0) extends Shape {
+    def draw(display: Display, amount: Int): String = {
+      if (amount < 100) {
+        s"Minimum amount is 100, you have only $amount"
+      } else smoothing match {
+        case 0 => drawRectangle(display)
+        case 100 => Ellipse(point, width, height).draw(display, amount)
+        case _ => drawRoundedRectangle(display)
+      }
+    }
+
+    def draw(printer: Printer, amount: Int): String = {
+      if (amount < 75) {
+        s"Minimum amount is 75, you have only $amount"
+      } else smoothing match {
+        case 0 => printRectangle(printer)
+        case 100 => Ellipse(point, width, height).draw(printer, amount)
+        case _ => printRoundedRectangle(printer)
+      }
+    }
+
+    private def drawRectangle(display: Display): String =
+      s"Drawing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
+
+    private def drawRoundedRectangle(display: Display): String =
+      s"Drawing rounded rectangle at (${point.x}, ${point.y}) " +
+        s"Width $width, Height $height, Smoothing $smoothing"
+
+    private def printRectangle(printer: Printer): String =
+      s"Printing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
+
+    private def printRoundedRectangle(printer: Printer): String =
+      s"Printing rounded rectangle at (${point.x}, ${point.y}) " +
+        s"Width $width, Height $height, Smoothing $smoothing"
+  }
+
+  case class Ellipse(point: Point, width: Int, height: Int) extends Shape {
+    def draw(display: Display, amount: Int): String =
+      if (amount < 100) {
+        s"Minimum amount is 100, you have only $amount"
+      } else {
+        s"Drawing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
+      }
+
+    def draw(printer: Printer, amount: Int): String = {
+      if (amount < 75) {
+        s"Minimum amount is 75, you have only $amount"
+      } else {
+        s"Printing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
+      }
+    }
+  }
+}
+```
+Amint láthatjuk többszöröznünk kell a kódot. Ha egy adott kimeneti egységnél az amount-tól függő működést szeretnénk, akkor azt az összes Shape leszármazott draw függvényébe bele kell raknunk. Mivel a Circle draw függvényében is egyedileg szeretnénk az amount-tól függő működést tenni, ezért elpiszkolódik a kódunk az elágazásoktól, ráadásul az SRP-t is sértjük. Ha további amount-tól függő működést is szeretnénk megvalósítani, akkor drasztikusan elkezdene tovább romlani a kódunk olvashatósága, módosíthatósága és hibamentessége.
+
+FP
+--
+
+```scala
+  type ExportShape = PartialFunction[(Device, Shape, Int), String]
+  type ReformShape = PartialFunction[Shape, Shape]
+
+  val drawCircle: ExportShape = {
+    case (Display(), Circle(point, radius), _) =>
+      s"Drawing circle at (${point.x}, ${point.y}) Radius: $radius"
+  }
+
+  val drawRectangle: ExportShape = {
+    case (Display(), Rectangle(point, width, height, _), _) =>
+      s"Drawing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
+  }
+
+  val drawEllipse: ExportShape = {
+    case (Display(), Ellipse(point, width, height), _) =>
+      s"Drawing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
+  }
+
+  val drawRoundedRectangle: ExportShape = {
+    case (Display(), Rectangle(point, width, height, smoothing), _) if smoothing > 0 =>
+      s"Drawing rounded rectangle at (${point.x}, ${point.y}) " +
+        s"Width $width, Height $height, Smoothing $smoothing"
+  }
+
+  val printCircle: ExportShape = {
+    case (Printer(_), Circle(point, radius), _) =>
+      s"Printing circle at (${point.x}, ${point.y}) Radius: $radius"
+  }
+
+  val printRectangle: ExportShape = {
+    case (Printer(_), Rectangle(point, width, height, _), _) =>
+      s"Printing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
+  }
+
+  val printEllipse: ExportShape = {
+    case (Printer(_), Ellipse(point, width, height), _) =>
+      s"Printing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
+  }
+
+  val printRoundedRectangle: ExportShape = {
+    case (Printer(_), Rectangle(point, width, height, smoothing), _) if smoothing > 0 =>
+      s"Printing rounded rectangle at (${point.x}, ${point.y}) " +
+        s"Width $width, Height $height, Smoothing $smoothing"
+  }
+
+  val printEpsonCircle: ExportShape = {
+    case (Printer("Epson"), Circle(point, radius), _) =>
+      s"[Epson] Printing circle at (${point.x}, ${point.y}) Radius: $radius"
+  }
+
+  val drawExpensiveCircle: ExportShape = {
+    case (Display(), Circle(point, radius), amount) if amount > 500 =>
+      s"Drawing an expensive circle at (${point.x}, ${point.y}) Radius: $radius"
+  }
+
+  val exportUnknown: ExportShape = {
+    case (device, shape, amount) => s"Unknown device $device or shape $shape"
+  }
+
+  val minAmount: Int => ExportShape = (minimum) => {
+    case (_, _, amount: Int) if amount < minimum =>
+      s"Minimum amount is $minimum, you have only $amount"
+  }
+
+  val compose: (ExportShape, ExportShape) => ExportShape = (export, filter) => {
+    case (device, shape, amount) if export.isDefinedAt(device, shape, amount) &&
+      filter.isDefinedAt(device, shape, amount) =>
+        filter(device, shape, amount)
+    case (device, shape, amount) if export.isDefinedAt(device, shape, amount) =>
+      export(device, shape, amount)
+  }
+
+  val draw = drawExpensiveCircle orElse drawCircle orElse drawEllipse orElse
+    drawRoundedRectangle orElse drawRectangle
+
+  val print = printCircle orElse printEllipse orElse printRoundedRectangle orElse printRectangle
+
+  val export = minAmount(10) orElse draw orElse printEpsonCircle orElse print
+
+  val exportAmount = compose(draw, minAmount(100)) orElse
+    compose(printEpsonCircle, minAmount(50)) orElse
+    compose(print, minAmount(75))
+
+  val exportHighAmount = compose(draw, minAmount(1000)) orElse
+    compose(printEpsonCircle, minAmount(500)) orElse
+    compose(print, minAmount(750))
+
+  val exportWithReform = applyReform(export, reform) orElse exportUnknown
+```
+Itt láthatjuk, hogy semmi gondot nem okoz az új dekorált kör rajzoló funkciónk felvétele, csak egy új függvényt kell felvennünk és azt bekötnünk (drawExpensiveCircle). A kimeneti eszközönkénti amount kezelést is könnyedén meg tudjuk oldani, ráadásul kombinálhatjuk kedvünk szerint újabb és újabb funkcionalitást készítve:
+- export: Rajzol bármilyen kimeneti eszközre, ha az amount legalább 10.
+- exportAmount: Képernyőre rajzol, ha az amount legalább 100, Epson nyomtatóra, ha legalább 50, és sima nyomtatóra, ha legalább 75.
+- exportHighAmount: Képernyőre rajzol, ha az amount legalább 1000, Epson nyomtatóra, ha legalább 500, és sima nyomtatóra, ha legalább 750.
