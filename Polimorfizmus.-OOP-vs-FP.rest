@@ -497,4 +497,4 @@ Itt láthatjuk, hogy semmi gondot nem okoz az új dekorált kör rajzoló funkci
 - exportAmount: Képernyőre rajzol, ha az amount legalább 100, Epson nyomtatóra, ha legalább 50, és sima nyomtatóra, ha legalább 75.
 - exportHighAmount: Képernyőre rajzol, ha az amount legalább 1000, Epson nyomtatóra, ha legalább 500, és sima nyomtatóra, ha legalább 750.
 
-A ShapeFP.scala forrás kódnál további plusz funkciók is megtalálhatók.
+A ShapePF.scala forrás kódnál további plusz funkciók is megtalálhatók.
