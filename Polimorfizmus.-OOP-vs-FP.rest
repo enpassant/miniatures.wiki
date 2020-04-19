@@ -1,4 +1,6 @@
-A polimorfizmus az OOP egyik legjobb funkciója. Megnézünk rá egy kis példát, majd megvizsgáljuk, hogy ugyanezen funkcióra az FP milyen megoldást kínál és az hogyan viszonyul az OOP-s megoldáshoz. Mindezt természetesen Scala nyelven. ;)
+A polimorfizmus az OOP egyik legjobb funkciója. Megnézünk rá egy kis példát, majd megvizsgáljuk, hogy ugyanezen funkcióra az FP milyen megoldást kínál polimorfizmus nélkül és az hogyan viszonyul az OOP-s megoldáshoz. Mindezt természetesen Scala nyelven. ;)
+
+(*Megjegyzés*: Az FP is kínál polimorfizmust, de itt most anélkül szeretnénk a feladatot megoldani.)
 
 Alap eset
 =========
@@ -142,17 +144,21 @@ Lássuk ezt a megoldást:
 FP
 --
 
-Itt nincs más teendőnk, mint felvenni egy új függvényt, ami a kerekített téglalapot (és az elllipszist) rajzolja, majd ezt hozzá kell adnunk a draw függvényünkhöz. Lássuk a példát:
+Itt nincs más teendőnk, mint felvenni két új függvényt, egyet ami a kerekített téglalapot és egyet, ami ténylegesen ellipszist rajzol, majd ezeket hozzá kell adnunk a draw függvényünkhöz, vagy készíthetünk új függvényt is, mint itt a drawWithRoundRectangle. Lássuk a példát:
 ```scala
-  val drawRoundedRectangle: ExportShape = {
+  val drawRectangleAsEllipse: DrawShape = {
     case Rectangle(point, width, height, smoothing) if smoothing == 100 =>
       drawEllipse(Ellipse(point, width, height))
+  }
+
+  val drawRoundedRectangle: DrawShape = {
     case Rectangle(point, width, height, smoothing) if smoothing > 0 =>
       s"Drawing rounded rectangle at (${point.x}, ${point.y}) " +
         s"Width $width, Height $height, Smoothing $smoothing"
   }
 
-  val draw = drawCircle orElse drawEllipse orElse drawRoundedRectangle orElse drawRectangle
+  val drawWithRoundRectangle = drawCircle orElse drawEllipse orElse
+    drawRectangleAsEllipse orElse drawRoundedRectangle orElse drawRectangle
 ```
 
 Láthatjuk, hogy OOP esetén több rossz megoldásunk is van, azt kell eldöntenünk, hogy melyik ujjunkat harapjuk meg. FP esetén nem kerültünk különösebb dilemmába, adta magát a megoldás.
