@@ -402,12 +402,12 @@ FP
     case (_, _, amount: Int) => amount >= minimum
   }
 
-  val withoutAmount: ExportShape => ExportShapeAmount = exportShape => {
+  val withAmount: ExportShape => ExportShapeAmount = exportShape => {
     case (d, s, _) => exportShape(d, s)
   }
 
-  val drawDisplayAmount = withoutAmount(drawDisplay)
-  val printAmount = withoutAmount(print)
+  val drawDisplayAmount = withAmount(drawDisplay)
+  val printAmount = withAmount(print)
 
   val compose: (ExportShapeAmount, (Device, Shape, Int) => Boolean) => ExportShapeAmount =
     (export, filter) =>
@@ -429,7 +429,7 @@ FP
     compose(printEpsonCircle, minAmount(500)) orElse
     compose(printAmount, minAmount(750))
 ```
-Itt láthatjuk, hogy semmi gondot nem okoz az új dekorált kör rajzoló funkciónk felvétele, csak egy új függvényt kell felvennünk és azt bekötnünk (drawExpensiveCircle). A kimeneti eszközönkénti amount kezelést is könnyedén meg tudjuk oldani, ráadásul kombinálhatjuk kedvünk szerint újabb és újabb funkcionalitást készítve:
+Itt láthatjuk, hogy semmi gondot nem okoz az új dekorált kör rajzoló funkciónk felvétele, csak egy új függvényt kell felvennünk és azt bekötnünk (drawExpensiveCircle), valamint az Epson nyomtatóra kört nyomtató funkció felvétele (printEpsonCircle). A kimeneti eszközönkénti amount kezelést is könnyedén meg tudjuk oldani, ráadásul kombinálhatjuk kedvünk szerint újabb és újabb funkcionalitást készítve:
 
 - export: Rajzol bármilyen kimeneti eszközre, ha az amount legalább 10.
 - exportAmount: Képernyőre rajzol, ha az amount legalább 100, Epson nyomtatóra kizárólag kört, ha legalább 50, és sima nyomtatóra, ha legalább 75.
