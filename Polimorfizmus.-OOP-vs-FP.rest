@@ -235,6 +235,9 @@ Hasonló jellegű problémánál órákat töprenghetünk illetve vitatkozhatunk
   usage:
     shape.draw(device)
 ```
+Az új paraméter miatt a meglévő osztályunkban levő összes függvényünket át kellett írnunk.
+Nesze neked Open/Close Principle! Ez sajnos velejárója az Encapsulation-nek. ;-(
+
 Ha megnézzük, akkor látjuk, hogy a Rectangle osztályban a duplikálást nem tudjuk elkerülni (a smoothing-os elágazás annyiszor, ahány device-unk van). A Shape ősosztályban az összes lehetőséget fel kell sorolnunk, jelen esetben az összes device-t. Ha további paraméter is bejön, akkor exponenciálisan nő (a bejövő új paraméter értékeinek számával szorzódik) a felveendő függvények száma.
 
 FP
@@ -275,14 +278,16 @@ FP
     case (Display(), s) => exportShape(s)
   }
 
-  val drawDisplay = withDisplay(draw)
+  val drawDisplay = withDisplay(drawWithRoundRectangle)
 
   val export = drawDisplay orElse print
   ...
   usage:
-    draw(device, shape)
+    export(device, shape)
 ```
-Ahogy látjuk, itt nem kell duplikálnunk semmit, nem kell mindenféle problémán törnünk a fejünket, ráadásul a függvények egyszerű kombinálhatósága végett sokkal nagyobb funkcionalitást kapunk és egyszerűbb az új funkciók bevezetése vagy a meglévők módosítása.
+Ahogy látjuk, itt nem sérül az Open/Close Principle!
+Nem kell semmit sem módosítanunk az új funkcionalitás miatt csak új dolgokat kell felvennünk, a régi dolgok nem módosulnak.
+Nem duplikálnunk semmit, nem kell mindenféle problémán törnünk a fejünket, ráadásul a függvények egyszerű kombinálhatósága végett sokkal nagyobb funkcionalitást kapunk. Egyszerűbb az új funkciók bevezetése vagy a meglévők módosítása.
 
 Mennyiségi paraméter
 ====================
