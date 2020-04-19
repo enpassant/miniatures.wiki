@@ -77,19 +77,19 @@ Nézzük meg, hogy PartialFunction használata esetén hogyan módosul a fenti k
   case class Rectangle(point: Point, width: Int, height: Int) extends Shape
   case class Ellipse(point: Point, width: Int, height: Int) extends Shape
 
-  type ExportShape = PartialFunction[Shape, String]
+  type DrawShape = PartialFunction[Shape, String]
 
-  val drawCircle: ExportShape = {
+  val drawCircle: DrawShape = {
     case Circle(point, radius) =>
       s"Drawing circle at (${point.x}, ${point.y}) Radius: $radius"
   }
 
-  val drawRectangle: ExportShape = {
-    case Rectangle(point, width, height) =>
+  val drawRectangle: DrawShape = {
+    case Rectangle(point, width, height, _) =>
       s"Drawing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
   }
 
-  val drawEllipse: ExportShape = {
+  val drawEllipse: DrawShape = {
     case Ellipse(point, width, height) =>
       s"Drawing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
   }
