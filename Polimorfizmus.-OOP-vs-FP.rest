@@ -1,6 +1,6 @@
 A polimorfizmus az OOP egyik legjobb funkciója. Megnézünk rá egy kis példát, majd megvizsgáljuk, hogy ugyanezen funkcióra az FP milyen megoldást kínál polimorfizmus nélkül és az hogyan viszonyul az OOP-s megoldáshoz. Mindezt természetesen Scala nyelven. ;)
 
-(*Megjegyzés*: Az FP is kínál polimorfizmust, de itt most anélkül szeretnénk a feladatot megoldani.)
+(**Megjegyzés**: *Az FP is kínál polimorfizmust, de itt most anélkül szeretnénk a feladatot megoldani.*)
 
 Alap eset
 =========
@@ -436,4 +436,4 @@ Itt láthatjuk, hogy semmi gondot nem okoz az új dekorált kör rajzoló funkci
 - exportAmount: Képernyőre rajzol, ha az amount legalább 100, Epson nyomtatóra kizárólag kört, ha legalább 50, és sima nyomtatóra, ha legalább 75.
 - exportHighAmount: Képernyőre rajzol, ha az amount legalább 1000, Epson nyomtatóra kizárólag kört, ha legalább 500, és sima nyomtatóra, ha legalább 750.
 
-A ShapePF.scala forrás kódnál további plusz funkciók is megtalálhatók.
+A `ShapePF.scala <https://github.com/enpassant/miniatures/blob/master/src/main/scala/shape/ShapePF.scala>`_ forrás kódnál további plusz funkciók is megtalálhatók.
