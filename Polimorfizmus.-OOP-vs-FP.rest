@@ -286,7 +286,7 @@ FP
     export(device, shape)
 ```
 Ahogy látjuk, itt nem sérül az Open/Close Principle!
-Nem kell semmit sem módosítanunk az új funkcionalitás miatt csak új dolgokat kell felvennünk, a régi dolgok nem módosulnak.
+Nem kell semmit sem módosítanunk az új funkcionalitás miatt, csak új dolgokat kell felvennünk, a régi dolgok nem változnak.
 Nem duplikálnunk semmit, nem kell mindenféle problémán törnünk a fejünket, ráadásul a függvények egyszerű kombinálhatósága végett sokkal nagyobb funkcionalitást kapunk. Egyszerűbb az új funkciók bevezetése vagy a meglévők módosítása.
 
 Mennyiségi paraméter
