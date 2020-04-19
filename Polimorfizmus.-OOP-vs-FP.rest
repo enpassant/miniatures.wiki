@@ -244,40 +244,9 @@ FP
   sealed trait Device
   case class Display() extends Device
   case class Printer(brand: String = "GENERAL") extends Device
-
-  sealed trait Shape { def point: Point }
-  case class Circle(point: Point, radius: Int) extends Shape
-  case class Rectangle(point: Point, width: Int, height: Int) extends Shape
-  case class Ellipse(point: Point, width: Int, height: Int) extends Shape
-
+...
   type ExportShape = PartialFunction[(Device, Shape), String]
-
-  val drawCircle: ExportShape = {
-    case (Display(), Circle(point, radius)) =>
-      s"Drawing circle at (${point.x}, ${point.y}) Radius: $radius"
-  }
-
-  val exportRectangleAsEllipse: ExportShape = {
-    case (display: Display, Rectangle(point, width, height, smoothing)) if smoothing == 100 =>
-      drawEllipse(display, Ellipse(point, width, height))
-  }
-
-  val drawRectangle: ExportShape = {
-    case (Display(), Rectangle(point, width, height, _)) =>
-      s"Drawing rectangle at (${point.x}, ${point.y}) Width $width, Height $height"
-  }
-
-  val drawEllipse: ExportShape = {
-    case (Display(), Ellipse(point, width, height)) =>
-      s"Drawing ellipse at (${point.x}, ${point.y}) Width $width, Height $height"
-  }
-
-  val drawRoundedRectangle: ExportShape = {
-    case (Display(), Rectangle(point, width, height, smoothing)) if smoothing > 0 =>
-      s"Drawing rounded rectangle at (${point.x}, ${point.y}) " +
-        s"Width $width, Height $height, Smoothing $smoothing"
-  }
-
+...
   val printCircle: ExportShape = {
     case (Printer(_), Circle(point, radius)) =>
       s"Printing circle at (${point.x}, ${point.y}) Radius: $radius"
@@ -299,13 +268,16 @@ FP
         s"Width $width, Height $height, Smoothing $smoothing"
   }
 
-  val draw = drawCircle orElse drawEllipse orElse exportRectangleAsEllipse orElse
-    drawRoundedRectangle orElse drawRectangle
-
-  val print = printCircle orElse printEllipse orElse exportRectangleAsEllipse orElse
+  val print = printCircle orElse printEllipse orElse
     printRoundedRectangle orElse printRectangle
 
-  val export = draw orElse print
+  val withDisplay: DrawShape => ExportShape = exportShape => {
+    case (Display(), s) => exportShape(s)
+  }
+
+  val drawDisplay = withDisplay(draw)
+
+  val export = drawDisplay orElse print
   ...
   usage:
     draw(device, shape)
